@@ -1,49 +1,49 @@
 "use client";
 
 import React, { useEffect, useState, useCallback, useMemo } from "react";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faSearch } from "@fortawesome/free-solid-svg-icons";
 
 import VehicleCard from "@/components/Vehicle/VehicleCard";
 import VehicleTable from "@/components/Vehicle/VehicleTable";
-import { vehiclesData as importedVehiclesData } from "@/lib/vehicleData";
 import VehicleDetails from "@/components/Vehicle/VehicleDetails";
 import { Vehicle } from "@/lib/vehicleConfig";
 import VehicleBooking from "@/components/Vehicle/VehicleBooking";
-import { BookingData, Booking } from "@/lib/BookingData"; // Import Booking array
+import { BookingData } from "@/lib/BookingData";
 import VehicleFilters, { FilterConfig } from "@/components/Filter/VehicleFilters";
 import MobileSearchBar from "@/components/Filter/MobileSearchBar";
 import VehicleEndBookingModel from "@/components/Vehicle/VehicleEndBooking";
 import VehicleBookingDetails from "@/components/Vehicle/VehicleBookingDetails";
+import { useRental } from "@/components/Providers/RentalContext";
 
-// Memoized vehicle data mapping
-const mapVehicleData = (vehicles: any[]): Vehicle[] => {
-  return vehicles.map(vehicle => ({
-    ...vehicle,
-    insuranceExpiry: vehicle.insuranceExpiry || "",
-  })) as Vehicle[];
-};
+// Define proper interface for vehicle data
+interface MappedVehicle extends Vehicle {
+  insuranceExpiry: string;
+}
 
 const CarBooking = () => {
-  const [vehicles] = useState<Vehicle[]>(() => mapVehicleData(importedVehiclesData));
+  const { vehicles: rawVehicles, bookings, createBooking, endBooking } = useRental();
+  const vehicles = useMemo(
+    () =>
+      rawVehicles.map((v) => ({
+        ...v,
+        insuranceExpiry: v.insuranceExpiry || "",
+      })) as MappedVehicle[],
+    [rawVehicles]
+  );
   const [showFilters, setShowFilters] = useState(false);
 
   const [selectedBooking, setSelectedBooking] = useState<BookingData | null>(null);
   const [showDetailModal, setShowDetailModal] = useState(false);
 
+  const openBookingDetailModal = (vehicle: Vehicle) => {
+    const vehicleBooking = bookings.find(b => b.vehicleId === vehicle.id);
 
-const openBookingDetailModal = (vehicle: Vehicle) => {
-  const vehicleBooking = Booking.find(b => b.vehicleId === vehicle.id);
-
-  if (vehicleBooking) {
-    setSelectedBooking(vehicleBooking);
-  } else {
-    console.warn("No booking found for vehicle:", vehicle.id);
-    setSelectedBooking(null); 
-  }
-  setShowDetailModal(true);
-};
-
+    if (vehicleBooking) {
+      setSelectedBooking(vehicleBooking);
+    } else {
+      setSelectedBooking(null);
+    }
+    setShowDetailModal(true);
+  };
 
   const closeDetailModal = () => {
     setSelectedBooking(null);
@@ -60,11 +60,10 @@ const openBookingDetailModal = (vehicle: Vehicle) => {
   });
 
   const [showViewModal, setShowViewModal] = useState(false);
-  const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
+  const [selectedVehicle, setSelectedVehicle] = useState<MappedVehicle | null>(null);
 
   // Booking modal state
   const [showBookingModal, setShowBookingModal] = useState(false);
-  const [driverRate, setDriverRate] = useState<number>(0);
 
   const [currentStep, setCurrentStep] = useState(1);
 
@@ -115,10 +114,9 @@ const openBookingDetailModal = (vehicle: Vehicle) => {
   }, []);
 
   const [showEndBookingModal, setShowEndBookingModal] = useState(false);
-  const [activeVehicle, setActiveVehicle] = useState<Vehicle | null>(null);
+  const [activeVehicle, setActiveVehicle] = useState<MappedVehicle | null>(null);
   
-
-  const openEndBookingModal = (vehicle: Vehicle) => {
+  const openEndBookingModal = (vehicle: MappedVehicle) => {
     setActiveVehicle({
       ...vehicle,
       dailyRate: vehicle.dailyRate || 0,
@@ -129,21 +127,23 @@ const openBookingDetailModal = (vehicle: Vehicle) => {
     setShowEndBookingModal(true);
   };
 
-  
   const handleEndBooking = (endData: any) => {
-    console.log("Booking Ended for vehicle:", { ...activeVehicle, ...endData });
+    if (activeVehicle?.id !== undefined) {
+      endBooking(activeVehicle.id, endData);
+    }
     setShowEndBookingModal(false);
     setActiveVehicle(null);
   };
 
-
   const handleSubmit = useCallback((e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Booking Submitted:", formData);
+    if (selectedVehicle?.id !== undefined) {
+      createBooking(selectedVehicle.id, formData);
+    }
     setShowBookingModal(false);
     setCurrentStep(1);
     setFormData(initialFormData);
-  }, [formData, initialFormData]);
+  }, [formData, initialFormData, selectedVehicle, createBooking]);
 
   const handleCancelBooking = useCallback(() => {
     setShowBookingModal(false);
@@ -151,12 +151,12 @@ const openBookingDetailModal = (vehicle: Vehicle) => {
     setFormData(initialFormData);
   }, [initialFormData]);
 
-  const openBookingModal = useCallback((vehicle: Vehicle) => {
+  const openBookingModal = useCallback((vehicle: MappedVehicle) => {
     setSelectedVehicle(vehicle);
     setShowBookingModal(true);
   }, []);
 
-  const openViewModal = useCallback((vehicle: Vehicle) => {
+  const openViewModal = useCallback((vehicle: MappedVehicle) => {
     setSelectedVehicle(vehicle);
     setShowViewModal(true);
   }, []);
@@ -169,12 +169,13 @@ const openBookingDetailModal = (vehicle: Vehicle) => {
   const getStatusColor = useCallback((status: string) => {
     switch (status) {
       case "available":
-        return "bg-green-100 text-green-800";
+        return "bg-emerald-100 text-emerald-800";
+      case "booked":
+        return "bg-blue-100 text-blue-800";
       default:
         return "bg-gray-100 text-gray-800";
     }
   }, []);
-
 
   const getStatusText = useCallback((status: string) => {
     switch (status) {
@@ -207,7 +208,6 @@ const openBookingDetailModal = (vehicle: Vehicle) => {
     setShowFilters(false);
   }, [filters.viewMode]);
 
-
   const filteredVehicles = useMemo(() => {
     return vehicles
       .filter((vehicle) => {
@@ -236,17 +236,40 @@ const openBookingDetailModal = (vehicle: Vehicle) => {
   }, [vehicles, filters]);
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4 sm:p-6">
+    <div className="min-h-screen bg-[#f4f6f8] p-4 sm:p-6 lg:p-8">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">
-              Book a Car
+            <p className="eyebrow text-emerald-800">Reservations & Dispatch</p>
+            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight mt-0.5">
+              Book a Vehicle
             </h1>
-            <p className="text-gray-600 mt-1 sm:mt-2 text-sm sm:text-base">
-              Choose from our available vehicles
+            <p className="text-slate-500 mt-1 text-sm">
+              Dispatch available vehicles or conclude active rentals
             </p>
+          </div>
+          <div className="inline-flex p-1 rounded-xl bg-white border border-slate-200 shadow-2xs">
+            <button
+              onClick={() => setFilters(prev => ({ ...prev, bookingStatusFilter: "available" }))}
+              className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer tabular-nums ${
+                filters.bookingStatusFilter === "available"
+                  ? "bg-gradient text-white shadow-xs"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              Ready ({vehicles.filter(v => v.status === "available").length})
+            </button>
+            <button
+              onClick={() => setFilters(prev => ({ ...prev, bookingStatusFilter: "booked" }))}
+              className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer tabular-nums ${
+                filters.bookingStatusFilter === "booked"
+                  ? "bg-gradient text-white shadow-xs"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              Active Trips ({vehicles.filter(v => v.status === "booked").length})
+            </button>
           </div>
         </div>
 
@@ -302,18 +325,18 @@ const openBookingDetailModal = (vehicle: Vehicle) => {
             )}
           </div>
         ) : (
-  <VehicleTable
-    vehicles={filteredVehicles}
-    openEditModal={() => { }}
-    openViewModal={openViewModal}
-    openBookingDetailModal={openBookingDetailModal}          
-    getStatusColor={getStatusColor}
-    getStatusText={getStatusText}
-    mode="booking"
-    openBookingModal={openBookingModal}
-    openEndBookingModal={openEndBookingModal}   
-  />
-)}
+          <VehicleTable
+            vehicles={filteredVehicles}
+            openEditModal={() => { }}
+            openViewModal={openViewModal}
+            openBookingDetailModal={openBookingDetailModal}          
+            getStatusColor={getStatusColor}
+            getStatusText={getStatusText}
+            mode="booking"
+            openBookingModal={openBookingModal}
+            openEndBookingModal={openEndBookingModal}   
+          />
+        )}
 
         {/* View Modal */}
         <VehicleDetails

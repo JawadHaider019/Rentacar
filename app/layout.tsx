@@ -1,14 +1,15 @@
-// app/layout.tsx
-import Sidebar from '../components/Sidebar';
+import Sidebar from "../components/Sidebar";
+import { RentalProvider } from "../components/Providers/RentalContext";
 import type { Metadata } from "next";
 import "./globals.css";
 import { config } from "@fortawesome/fontawesome-svg-core";
-import "@fortawesome/fontawesome-svg-core/styles.css"; 
-config.autoAddCss 
+import "@fortawesome/fontawesome-svg-core/styles.css";
+
+config.autoAddCss = false;
 
 export const metadata: Metadata = {
-  title: "Rent A Car",
-  description: "Premium car rental service",
+  title: "Emerald Fleet — Rent A Car Management",
+  description: "Modern car rental fleet, booking, maintenance, and records management system",
 };
 
 export default function RootLayout({
@@ -18,13 +19,15 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="bg-gray-50">
-        <div className="flex min-h-screen bg-gray-50">
-          <Sidebar />
-          <main className="flex-1 min-h-screen overflow-auto">
-            {children}
-          </main>
-        </div>
+      <body className="bg-slate-50 text-slate-900">
+        <RentalProvider>
+          <div className="flex min-h-screen bg-slate-50">
+            <Sidebar />
+            <main className="flex-1 min-w-0 min-h-screen overflow-x-hidden">
+              {children}
+            </main>
+          </div>
+        </RentalProvider>
       </body>
     </html>
   );

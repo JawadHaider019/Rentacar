@@ -6,31 +6,29 @@ import {
   faFilter,
   faSearch,
   faTimes,
-  faCar,
-  faUser,
   faGrip,
   faTable,
 } from "@fortawesome/free-solid-svg-icons";
 
 // --- Options ---
 const VIEWS = ["vehicles", "clients"] as const;
-type ViewMode = typeof VIEWS[number];
+type ViewMode = (typeof VIEWS)[number];
 
 const CAR_TYPES = ["own", "thirdParty"] as const;
-type CarType = typeof CAR_TYPES[number];
+type CarType = (typeof CAR_TYPES)[number];
 
 const SORT_ORDERS = ["asc", "desc"] as const;
-type SortOrder = typeof SORT_ORDERS[number];
+type SortOrder = (typeof SORT_ORDERS)[number];
 
 const DISPLAY_MODES = ["grid", "table"] as const;
-type DisplayMode = typeof DISPLAY_MODES[number];
+type DisplayMode = (typeof DISPLAY_MODES)[number];
 
 export interface RecordsFilterConfig {
   searchTerm: string;
-  viewMode: ViewMode;      // vehicles | clients
-  carType?: CarType;       // own | thirdParty (only for vehicles)
-  sortOrder: SortOrder;    // asc | desc
-  displayMode: DisplayMode; // grid | table
+  viewMode: ViewMode;
+  carType?: CarType;
+  sortOrder: SortOrder;
+  displayMode: DisplayMode;
 }
 
 interface RecordsFilterProps {
@@ -122,8 +120,11 @@ const RecordsFilters: React.FC<RecordsFilterProps> = ({
             }
             className="input"
           >
-            <option value="vehicles">Vehicles</option>
-            <option value="clients">Clients</option>
+            {VIEWS.map((view) => (
+              <option key={view} value={view}>
+                {view.charAt(0).toUpperCase() + view.slice(1)}
+              </option>
+            ))}
           </select>
         </div>
 
@@ -140,8 +141,11 @@ const RecordsFilters: React.FC<RecordsFilterProps> = ({
               }
               className="input"
             >
-              <option value="own">Own</option>
-              <option value="thirdParty">Third Party</option>
+              {CAR_TYPES.map((type) => (
+                <option key={type} value={type}>
+                  {type === "own" ? "Own" : "Third Party"}
+                </option>
+              ))}
             </select>
           </div>
         )}
@@ -158,39 +162,39 @@ const RecordsFilters: React.FC<RecordsFilterProps> = ({
             }
             className="input"
           >
-            <option value="desc">Newest First</option>
-            <option value="asc">Oldest First</option>
+            {SORT_ORDERS.map((order) => (
+              <option key={order} value={order}>
+                {order === "desc" ? "Newest First" : "Oldest First"}
+              </option>
+            ))}
           </select>
         </div>
 
         {/* Display Mode (Grid / Table) */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
-            View
+            Display
           </label>
           <div className="flex border border-gray-300 rounded-lg overflow-hidden">
-            <button
-              onClick={() => handleFilterChange("displayMode", "grid")}
-              className={`flex-1 py-4 px-2 sm:px-3 flex items-center justify-center gap-1 sm:gap-2 text-sm ${
-                filters.displayMode === "grid"
-                  ? "bg-gradient text-white"
-                  : "bg-white text-gray-700 hover:bg-gray-50"
-              }`}
-            >
-              <FontAwesomeIcon icon={faGrip} className="w-3 h-3 sm:w-4 sm:h-4" />
-              <span className="hidden xs:inline">Grid</span>
-            </button>
-            <button
-              onClick={() => handleFilterChange("displayMode", "table")}
-              className={`flex-1 py-2 px-2 sm:px-3 flex items-center justify-center gap-1 sm:gap-2 text-sm ${
-                filters.displayMode === "table"
-                  ? "bg-gradient text-white"
-                  : "bg-white text-gray-700 hover:bg-gray-50"
-              }`}
-            >
-              <FontAwesomeIcon icon={faTable} className="w-3 h-3 sm:w-4 sm:h-4" />
-              <span className="hidden xs:inline">Table</span>
-            </button>
+            {DISPLAY_MODES.map((mode) => (
+              <button
+                key={mode}
+                onClick={() => handleFilterChange("displayMode", mode)}
+                className={`flex-1 py-2 px-2 sm:px-3 flex items-center justify-center gap-1 sm:gap-2 text-sm ${
+                  filters.displayMode === mode
+                    ? "bg-gradient text-white"
+                    : "bg-white text-gray-700 hover:bg-gray-50"
+                }`}
+              >
+                <FontAwesomeIcon
+                  icon={mode === "grid" ? faGrip : faTable}
+                  className="w-3 h-3 sm:w-4 sm:h-4"
+                />
+                <span className="hidden xs:inline">
+                  {mode.charAt(0).toUpperCase() + mode.slice(1)}
+                </span>
+              </button>
+            ))}
           </div>
         </div>
       </div>

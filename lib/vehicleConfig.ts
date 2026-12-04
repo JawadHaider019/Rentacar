@@ -9,7 +9,7 @@ export type Vehicle = {
   model: string;
   year: number;
   type?: string;
-  status: "available" | "rented" | "maintenance";
+  status: "available" | "booked" | "rented" | "ended" | "maintenance";
   dailyRate: number;
   weeklyRate: number;
   monthlyRate: number;

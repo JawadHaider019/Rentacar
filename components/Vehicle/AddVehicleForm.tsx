@@ -1,11 +1,8 @@
-// components/VehicleForm.tsx
 "use client";
 import { useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
-  faCar, faGasPump, faUsers, faSave, faCamera, faCalendar,
-  faCog, faPalette, faIdCard, faDollarSign, faRoad,
-  faChevronLeft, faChevronRight, faCheckCircle, faTimesCircle
+  faSave, faCamera, faChevronLeft, faChevronRight
 } from "@fortawesome/free-solid-svg-icons";
 import { useRouter } from "next/navigation";
 
@@ -17,7 +14,6 @@ import {
   YEARS,
   FEATURE_OPTIONS,
   CAR_MAKES,
-  initialFormData
 } from "@/lib/vehicleConfig";
 
 interface VehicleFormProps {
@@ -39,8 +35,6 @@ export default function VehicleForm({
   onCancel,
   onSubmit
 }: VehicleFormProps) {
-  const [makeSearch, setMakeSearch] = useState("");
-  const [modelSearch, setModelSearch] = useState("");
   const router = useRouter();
 
   const handleFeatureToggle = (f: string) =>
@@ -50,9 +44,21 @@ export default function VehicleForm({
     let daily = 0, weekly = 0, monthly = 0;
     const selfOwnedMultiplier = formData.ownershipType === "self" ? 1 : 0.7;
 
-    if (field === "DailyRate") { daily = val; weekly = val * 7 * 0.9 * selfOwnedMultiplier; monthly = val * 30 * 0.8 * selfOwnedMultiplier; }
-    else if (field === "WeeklyRate") { weekly = val; daily = val / 7; monthly = (val / 7) * 30 * 0.8 * selfOwnedMultiplier; }
-    else { monthly = val; daily = val / 30; weekly = (val / 30) * 7 * 0.9 * selfOwnedMultiplier; }
+    if (field === "DailyRate") { 
+      daily = val; 
+      weekly = val * 7 * 0.9 * selfOwnedMultiplier; 
+      monthly = val * 30 * 0.8 * selfOwnedMultiplier; 
+    }
+    else if (field === "WeeklyRate") { 
+      weekly = val; 
+      daily = val / 7; 
+      monthly = (val / 7) * 30 * 0.8 * selfOwnedMultiplier; 
+    }
+    else { 
+      monthly = val; 
+      daily = val / 30; 
+      weekly = (val / 30) * 7 * 0.9 * selfOwnedMultiplier; 
+    }
 
     updateField("dailyRate", daily);
     updateField("weeklyRate", weekly);
@@ -67,17 +73,6 @@ export default function VehicleForm({
       {children}
     </div>
   );
-
-  const filteredMakes = Object.keys(CAR_MAKES).filter(m => m.toLowerCase().includes(makeSearch.toLowerCase()));
-  const makeKey = Object.keys(CAR_MAKES).find(
-    m => m.toLowerCase() === formData.make?.toLowerCase()
-  );
-
-  const filteredModels = makeKey
-    ? CAR_MAKES[makeKey].filter(m =>
-        m.toLowerCase().includes(modelSearch.toLowerCase())
-      )
-    : [];
 
   const nextStep = () => setCurrentStep(Math.min(currentStep + 1, 3));
   const prevStep = () => setCurrentStep(Math.max(currentStep - 1, 1));
@@ -160,7 +155,6 @@ export default function VehicleForm({
                       onChange={e => {
                         updateField("make", e.target.value);
                         updateField("model", "");
-                        setModelSearch("");
                       }}
                       className="input focus:border-transparent"
                       required
@@ -195,7 +189,7 @@ export default function VehicleForm({
                       onChange={e => updateField("year", +e.target.value)}
                       className="input focus:border-transparent"
                     >
-                      {YEARS.map(y => <option key={y}>{y}</option>)}
+                      {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
                     </select>
                   </InputField>
 
@@ -206,7 +200,7 @@ export default function VehicleForm({
                       className="input focus:border-transparent"
                     >
                       <option value="">Select color</option>
-                      {COLORS.map(c => <option key={c}>{c}</option>)}
+                      {COLORS.map(c => <option key={c} value={c}>{c}</option>)}
                     </select>
                   </InputField>
 
@@ -345,7 +339,7 @@ export default function VehicleForm({
                      {FUEL_TYPES.map(t => <option key={t} value={t}>{t}</option>)} </select>
                   </InputField> 
                   <InputField label="Transmission">
-                    <select value={formData.transmission} onChange={e => updateField("transmission", e.target.value as any)} className="input focus:border-transparent" >
+                    <select value={formData.transmission} onChange={e => updateField("transmission", e.target.value as "automatic" | "manual")} className="input focus:border-transparent" >
                       <option value="automatic">Automatic</option>
                       <option value="manual">Manual</option>
                     </select> 
@@ -374,7 +368,7 @@ export default function VehicleForm({
                       <div className="grid md:grid-cols-2 gap-6"> 
                         {(["registrationDate", "insuranceExpiry"] as (keyof Vehicle)[]).map(f => (
                           <InputField key={f} label={f === "registrationDate" ? "Registration Date" : "Insurance Expiry"} >
-                            <input type="date" value={formData[f as string] as string} onChange={e => updateField(f, e.target.value)} className="input" />
+                            <input type="date" value={formData[f] as string} onChange={e => updateField(f, e.target.value)} className="input" />
                           </InputField>
                         ))}
                       </div>
@@ -413,22 +407,22 @@ export default function VehicleForm({
                             onChange={e => {
                               const file = e.target.files?.[0];
                               if (!file) return;
-                              updateField(key as any, file);
+                              updateField(key as keyof Vehicle, file as any);
                             }}
                             className="hidden"
                             id={key}
                           />
                           <label htmlFor={key} className="cursor-pointer block">
-                            {formData[key] ? (
+                            {formData[key as keyof Vehicle] ? (
                               <div className="relative group">
                                 <img
-                                  src={URL.createObjectURL(formData[key] as any)}
+                                  src={URL.createObjectURL(formData[key as keyof Vehicle] as any)}
                                   alt={label}
                                   className="w-full h-28 object-cover rounded"
                                 />
                                 <button
                                   type="button"
-                                  onClick={() => updateField(key as any, undefined)}
+                                  onClick={() => updateField(key as keyof Vehicle, undefined as any)}
                                   className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition-opacity"
                                 >
                                   ×
@@ -459,7 +453,7 @@ export default function VehicleForm({
                       onChange={e => {
                         const file = e.target.files?.[0];
                         if (!file) return;
-                        updateField("video" as any, file);
+                        updateField("video" as keyof Vehicle, file as any);
                       }}
                       className="hidden"
                       id="video-upload"
@@ -482,7 +476,7 @@ export default function VehicleForm({
                       />
                       <button
                         type="button"
-                        onClick={() => updateField("video" as any, undefined)}
+                        onClick={() => updateField("video" as keyof Vehicle, undefined as any)}
                         className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm opacity-0 group-hover:opacity-100 transition-opacity"
                       >
                         ×
@@ -495,7 +489,7 @@ export default function VehicleForm({
                 <InputField label="Status">
                   <select
                     value={formData.status}
-                    onChange={e => updateField("status", e.target.value as any)}
+                    onChange={e => updateField("status", e.target.value as "available" | "rented" | "maintenance")}
                     className="input"
                   >
                     <option value="available">Available</option>

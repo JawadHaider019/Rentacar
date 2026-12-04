@@ -1,6 +1,7 @@
 "use client";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import Image from 'next/image';
 import {
   faTimes,
   faGasPump,
@@ -93,10 +94,12 @@ export default function VehicleDetails({
                   <span className="block text-sm text-gray-600 text-center">
                     {label}
                   </span>
-                  <img
+                  <Image
                     src={vehicle[key] || "/car.jpg"}
                     alt={label}
-                    className="w-full h-40 object-cover rounded-lg border"
+                      width={250}
+  height={150}
+                    className=" object-cover rounded-lg border"
                   />
                 </div>
               ))}

@@ -1,6 +1,6 @@
 "use client";
 import { MaintenanceRecord, Issue } from "@/lib/MaintenanceData"; 
-
+import Image from 'next/image';
 import { useState, useMemo, useEffect } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { 
@@ -570,7 +570,7 @@ export default function MaintenanceViewModal({
                   {billPreview && (
                     <div className="mt-2">
                       <p className="text-sm text-gray-600 mb-2">Bill Preview:</p>
-                      <img 
+                      <Image 
                         src={billPreview} 
                         alt="Bill preview" 
                         className="max-w-full h-32 object-contain border rounded"

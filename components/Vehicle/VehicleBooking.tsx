@@ -1,6 +1,7 @@
 "use client";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import Image from 'next/image';
 import {
   faUser, faPhone, faEnvelope, faCalendar, faMapMarkerAlt,
   faChevronLeft, faChevronRight, faSave, faCreditCard, faTimes,
@@ -300,7 +301,10 @@ export default function VehicleBooking({
       </label>
       {preview && (
         <div className="mt-2">
-          <img src={preview} alt="Preview" className="max-h-32 mx-auto rounded" />
+          <Image src={preview} alt="Preview" 
+            width={10}
+  height={10}
+          className="max-h-32 mx-auto rounded" />
         </div>
       )}
     </div>
@@ -521,11 +525,12 @@ export default function VehicleBooking({
                         />
                         {defect.images.length > 0 && (
                           <div className="grid grid-cols-3 gap-2 mt-2">
-                            {defect.images.map((img, i) => (
+                            {defect.images.map((img: File, i: number) => (
                               <div key={i} className="text-xs text-gray-500 truncate">
                                 {img.name}
                               </div>
                             ))}
+
                           </div>
                         )}
                       </InputField>

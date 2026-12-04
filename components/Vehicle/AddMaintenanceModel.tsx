@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faTimes, faSave, faPlus, faTrash, faCheckCircle } from "@fortawesome/free-solid-svg-icons";
 
+// Define proper interfaces
 interface Issue {
   id: number;
   description: string;
@@ -24,8 +25,8 @@ interface MaintenanceRecord {
 
 interface MaintenanceEditProps {
   vehicle?: any;
-  isOpen: boolean; // Make this required
-  onClose: () => void; // Make this required
+  isOpen: boolean;
+  onClose: () => void;
   onSave: (updatedRecords: any) => void;
   isCompleteMode?: boolean;
 }
@@ -47,7 +48,7 @@ export default function AddMaintenance({
     shopName: "",
   });
 
-  // Reset form when modal opens/closes
+  // Reset form when modal opens/closes - moved to top level
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = "hidden";
@@ -70,22 +71,22 @@ export default function AddMaintenance({
     };
   }, [isOpen]);
 
-  // Don't render if not open
-  if (!isOpen) return null;
-
-  // Auto-calc estimated cost
+  // Auto-calc estimated cost - moved to top level
   useEffect(() => {
     const estimatedTotal = formData.issues.reduce((sum, issue) => sum + (issue.estimatedCost || 0), 0);
     setFormData(prev => ({ ...prev, estimatedCost: estimatedTotal }));
   }, [formData.issues]);
 
-  // Auto-calc actual cost in complete mode
+  // Auto-calc actual cost in complete mode - moved to top level
   useEffect(() => {
     if (isCompleteMode) {
       const actualTotal = formData.issues.reduce((sum, issue) => sum + (issue.actualCost || 0), 0);
       setFormData(prev => ({ ...prev, actualCost: actualTotal }));
     }
   }, [formData.issues, isCompleteMode]);
+
+  // Don't render if not open - moved after all hooks
+  if (!isOpen) return null;
 
   const handleChange = (field: keyof MaintenanceRecord, value: any) => {
     setFormData(prev => ({ ...prev, [field]: value }));

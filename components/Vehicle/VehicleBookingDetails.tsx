@@ -1,6 +1,7 @@
 "use client";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import Image from 'next/image';
 import {
   faUser, faPhone, faEnvelope, faCalendar, faMapMarkerAlt,
   faIdCard, faCar, faCreditCard, faTachometerAlt, faVideo, faCamera, faDollarSign,faTimes
@@ -71,7 +72,7 @@ export default function VehicleBookingDetails({
           {vehicleConditionPhotos.length > 0 ? (
             <div className="flex gap-2 flex-wrap">
               {vehicleConditionPhotos.map((photo: File, i: number) => (
-                <img
+                <Image
                   key={i}
                   src={URL.createObjectURL(photo)}
                   alt="Vehicle Photo"
@@ -104,7 +105,7 @@ export default function VehicleBookingDetails({
                   <div className="flex gap-2 flex-wrap">
                     {defect.images && defect.images.length > 0 ? (
                       defect.images.map((img: File, j: number) => (
-                        <img
+                        <Image
                           key={j}
                           src={URL.createObjectURL(img)}
                           alt="Defect"
@@ -154,14 +155,14 @@ export default function VehicleBookingDetails({
             <p>CNIC: {booking.guarantorCNIC}</p>
             <p>Relation: {booking.guarantorDetails}</p>
             {booking.guarantorCNICFront ? (
-              <img
+              <Image
                 src={URL.createObjectURL(booking.guarantorCNICFront)}
                 alt="Guarantor CNIC Front"
                 className="w-32 rounded"
               />
             ) : <p className="text-gray-400">No CNIC front uploaded</p>}
             {booking.guarantorCNICBack ? (
-              <img
+              <Image
                 src={URL.createObjectURL(booking.guarantorCNICBack)}
                 alt="Guarantor CNIC Back"
                 className="w-32 rounded"

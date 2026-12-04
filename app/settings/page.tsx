@@ -1,15 +1,17 @@
 "use client";
-import { useState } from "react";
+
+import Image from "next/image";
+import { useState, useEffect } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faUser,
   faLock,
   faUpload,
   faRightFromBracket,
-  faTrash,
-  faXmark,
+  faRotateLeft,
 } from "@fortawesome/free-solid-svg-icons";
 import { useRouter } from "next/navigation";
+import { useRental } from "@/components/Providers/RentalContext";
 
 type TabType = "profile" | "security" | "logout";
 
@@ -17,9 +19,10 @@ export default function Settings() {
   const [activeTab, setActiveTab] = useState<TabType>("profile");
   const [openDropdown, setOpenDropdown] = useState<TabType | null>(null);
   const router = useRouter();
+  const { showToast } = useRental();
 
   const handleLogout = () => {
-    console.log("Logging out...");
+    showToast("Signed out", "info", "Redirecting to login...");
     router.push("/auth");
   };
 
@@ -47,17 +50,18 @@ export default function Settings() {
   const currentTab = tabs.find((tab) => tab.id === activeTab);
 
   return (
-    <div className="min-h-screen flex p-2 sm:p-3"   >
-      <div className="w-full mx-auto bg-white rounded-2xl shadow-xl flex flex-col md:flex-row overflow-hidden">
+    <div className="min-h-screen bg-[#f4f6f8] flex p-4 sm:p-6 lg:p-8">
+      <div className="w-full max-w-6xl mx-auto card flex flex-col md:flex-row overflow-hidden">
         {/* Sidebar (desktop & tablet) */}
-        <aside className="hidden md:block w-80 border-r border-gray-100 bg-white p-6 shrink-0">
+        <aside className="hidden md:block w-80 border-r border-slate-100 bg-white p-6 shrink-0">
           <div className="sticky top-6">
-            <h2 className="text-2xl font-bold text-gray-900 mb-2">Settings</h2>
-            <p className="text-gray-600 text-sm mb-6">
+            <p className="eyebrow text-emerald-800">Workspace</p>
+            <h2 className="text-2xl font-bold text-slate-900 mt-0.5 mb-1">Settings</h2>
+            <p className="text-slate-500 text-sm mb-6">
               Manage your organization preferences
             </p>
 
-            <nav className="space-y-1">
+            <nav className="space-y-2">
               {tabs.map((tab) => {
                 const isActive = activeTab === tab.id;
                 const isLogout = tab.id === "logout";
@@ -68,39 +72,30 @@ export default function Settings() {
                     onClick={() =>
                       isLogout ? handleLogout() : setActiveTab(tab.id)
                     }
-                    className={`w-full flex items-center gap-4 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 group
+                    className={`w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 cursor-pointer
                       ${
                         isLogout
-                          ? "bg-red-50 text-red-600 hover:bg-red-100 border border-red-300"
+                          ? "bg-red-50 text-red-600 hover:bg-red-100 border border-red-200"
                           : isActive
-                          ? "bg-gradient text-secondary shadow-sm"
-                          : "text-primary hover:bg-gray-50 hover:text-gray-900 border border-gray-300"
+                          ? "bg-gradient text-white shadow-sm"
+                          : "text-gray-700 hover:bg-slate-50 border border-gray-200"
                       }`}
                   >
-                    <FontAwesomeIcon icon={tab.icon} className="text-lg" />
+                    <FontAwesomeIcon icon={tab.icon} className="text-base w-4" />
                     <div className="flex-1 text-left">
                       <div className="font-semibold">{tab.label}</div>
                       <div
                         className={`text-xs ${
                           isLogout
-                            ? "text-red-600"
+                            ? "text-red-500"
                             : isActive
-                            ? "text-secondary"
+                            ? "text-emerald-100"
                             : "text-gray-500"
                         }`}
                       >
                         {tab.description}
                       </div>
                     </div>
-                    {!isLogout && (
-                      <span
-                        className={`text-xs text-primary transition-transform ${
-                          isActive ? "rotate-90 text-secondary" : ""
-                        }`}
-                      >
-                        ▶
-                      </span>
-                    )}
                   </button>
                 );
               })}
@@ -109,20 +104,19 @@ export default function Settings() {
         </aside>
 
         {/* Main Content (desktop & tablet) */}
-        <main className="hidden md:block flex-1 p-4 bg-gray-70">
-          
-            {activeTab !== "logout" && currentTab && (
-              <>
-                <div className="mb-6">
-                  <h1 className="text-2xl font-bold text-gray-900">
-                    {currentTab.label}
-                  </h1>
-                  <p className="text-gray-600 mt-1">{currentTab.description}</p>
-                </div>
-                {activeTab === "profile" && <ProfileContent />}
-                {activeTab === "security" && <SecurityContent />}
-              </>
-            )}
+        <main className="hidden md:block flex-1 p-6 lg:p-8 bg-slate-50/70">
+          {activeTab !== "logout" && currentTab && (
+            <>
+              <div className="mb-6">
+                <h1 className="text-2xl font-bold text-gray-900">
+                  {currentTab.label}
+                </h1>
+                <p className="text-gray-600 text-sm mt-1">{currentTab.description}</p>
+              </div>
+              {activeTab === "profile" && <ProfileContent />}
+              {activeTab === "security" && <SecurityContent />}
+            </>
+          )}
         </main>
 
         {/* Mobile Accordion */}
@@ -154,54 +148,33 @@ export default function Settings() {
                       isLogout
                         ? "bg-red-50 text-red-600 hover:bg-red-100"
                         : isOpen
-                        ? "bg-secondary text-secondary"
+                        ? "bg-gradient text-white"
                         : "text-primary hover:bg-gray-50"
                     }`}
                 >
                   <div className="flex items-center gap-3">
-                    <div
-                      className={`p-2 rounded-lg text-lg ${
-                        isLogout
-                          ? "text-red-600"
-                          : isOpen
-                          ? "text-secondary"
-                          : "text-primary"
-                      }`}
-                    >
-                      <FontAwesomeIcon icon={tab.icon} />
-                    </div>
+                    <FontAwesomeIcon icon={tab.icon} className="text-base" />
                     <div className="text-left">
                       <div className="font-semibold">{tab.label}</div>
                       <div
                         className={`text-xs ${
-                          isLogout ? "text-red-400" : "text-gray-500"
+                          isLogout
+                            ? "text-red-500"
+                            : isOpen
+                            ? "text-emerald-100"
+                            : "text-gray-500"
                         }`}
                       >
                         {tab.description}
                       </div>
                     </div>
                   </div>
-                  {!isLogout && (
-                    <span
-                      className={`text-xs transition-transform duration-300 ${
-                        isOpen ? "rotate-90 text-secondary" : "text-primary"
-                      }`}
-                    >
-                      ▶
-                    </span>
-                  )}
                 </button>
 
-                {!isLogout && (
-                  <div
-                    className={`transition-all duration-300 overflow-hidden ${
-                      isOpen ? "max-h-[800px]" : "max-h-0"
-                    }`}
-                  >
-                    <div className="p-4 bg-gray-50 border-t border-gray-100">
-                      {tab.id === "profile" && <ProfileContent />}
-                      {tab.id === "security" && <SecurityContent />}
-                    </div>
+                {!isLogout && isOpen && (
+                  <div className="p-4 bg-slate-50 border-t border-gray-100">
+                    {tab.id === "profile" && <ProfileContent />}
+                    {tab.id === "security" && <SecurityContent />}
                   </div>
                 )}
               </div>
@@ -214,72 +187,138 @@ export default function Settings() {
 }
 
 function ProfileContent() {
+  const { organization, updateOrganization, resetDemoData } = useRental();
+  const [form, setForm] = useState(organization);
+
+  useEffect(() => {
+    setForm(organization);
+  }, [organization]);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    updateOrganization(form);
+  };
+
   return (
     <div className="space-y-6">
-      <div className="bg-gray-50 rounded-xl p-6 border border-gray-200">
+      <div className="bg-white rounded-2xl p-6 border border-gray-200">
         <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
-          <div className="relative">
-            <img
-              src="/logo.jpg"
-              alt="Organization Logo"
-              className="w-24 h-24 rounded-2xl object-cover border-4 border-white shadow-lg"
-            />
-            <div className="absolute -top-2 -right-2 bg-red-700 text-white p-1 rounded-full text-xs">
-              <FontAwesomeIcon icon={faXmark} />
-            </div>
-          </div>
+          <Image
+            src={form.logo || "/logo.jpg"}
+            width={96}
+            height={96}
+            alt="Organization Logo"
+            className="w-24 h-24 rounded-2xl object-cover border-2 border-gray-100 shadow-sm"
+          />
           <div className="flex-1 text-center sm:text-left">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">
+            <h3 className="text-lg font-semibold text-gray-900 mb-1">
               Organization Logo
             </h3>
-            <p className="text-sm text-gray-600 mb-4">
+            <p className="text-sm text-gray-500 mb-4">
               Recommended: Square image, at least 200×200px, PNG or JPG format
             </p>
-            <div className="flex flex-wrap gap-3 justify-center sm:justify-start">
-              <button className="btn-primary px-6 py-3 rounded-lg font-semibold transition-all duration-200 bg-primary text-white hover:bg-primary-dark shadow-sm hover:shadow-md flex items-center gap-2">
-                <FontAwesomeIcon icon={faUpload} /> Upload New
-              </button>
-            </div>
+            <label className="btn btn-primary cursor-pointer">
+              <FontAwesomeIcon icon={faUpload} /> Upload New Logo
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) {
+                    const url = URL.createObjectURL(file);
+                    setForm((prev) => ({ ...prev, logo: url }));
+                    updateOrganization({ logo: url });
+                  }
+                }}
+              />
+            </label>
           </div>
         </div>
       </div>
 
-      <div className="bg-gray-50 rounded-xl p-6 border border-gray-200">
+      <div className="bg-white rounded-2xl p-6 border border-gray-200">
         <h3 className="text-lg font-semibold text-gray-900 mb-4">
           Organization Information
         </h3>
-        <form className="space-y-5">
-          {[
-            {
-              label: "Organization Name",
-              type: "text",
-              defaultValue: "My Organization",
-              required: true,
-            },
-            {
-              label: "Email Address",
-              type: "email",
-              defaultValue: "organization@example.com",
-              required: true,
-            },
-            {
-              label: "Phone Number",
-              type: "tel",
-              placeholder: "+92 (555) 0000000",
-              required: false,
-            },
-          ].map((field, index) => (
-            <div key={index} className="space-y-2">
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
               <label className="block text-sm font-semibold text-gray-700">
-                {field.label}{" "}
-                {field.required && <span className="text-red-500">*</span>}
+                Organization Name <span className="text-red-500">*</span>
               </label>
-              <input {...field} className="input" />
+              <input
+                type="text"
+                required
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                className="input"
+              />
             </div>
-          ))}
-          <div className="flex flex-wrap gap-3 pt-2">
-            <button className="btn-primary px-6 py-3 rounded-lg font-semibold transition-all duration-200 bg-primary text-white hover:bg-primary-dark shadow-sm hover:shadow-md">
+
+            <div className="space-y-1.5">
+              <label className="block text-sm font-semibold text-gray-700">
+                Tagline
+              </label>
+              <input
+                type="text"
+                value={form.tagline}
+                onChange={(e) => setForm({ ...form, tagline: e.target.value })}
+                className="input"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <label className="block text-sm font-semibold text-gray-700">
+                Email Address <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="email"
+                required
+                value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                className="input"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block text-sm font-semibold text-gray-700">
+                Phone Number
+              </label>
+              <input
+                type="tel"
+                value={form.phone}
+                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                placeholder="+92 300 0000000"
+                className="input"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="block text-sm font-semibold text-gray-700">
+              Office Address
+            </label>
+            <input
+              type="text"
+              value={form.address}
+              onChange={(e) => setForm({ ...form, address: e.target.value })}
+              className="input"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-3">
+            <button type="submit" className="btn btn-primary">
               Save Changes
+            </button>
+            <button
+              type="button"
+              onClick={resetDemoData}
+              className="btn btn-secondary text-xs"
+            >
+              <FontAwesomeIcon icon={faRotateLeft} /> Reset Demo Data
             </button>
           </div>
         </form>
@@ -289,54 +328,89 @@ function ProfileContent() {
 }
 
 function SecurityContent() {
+  const { showToast } = useRental();
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+
+  const handlePasswordSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (newPassword.length < 6) {
+      showToast("Password too short", "error", "Use at least 6 characters.");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      showToast("Passwords do not match", "error", "Please confirm your new password.");
+      return;
+    }
+    setCurrentPassword("");
+    setNewPassword("");
+    setConfirmPassword("");
+    showToast("Password updated", "success", "Your account credentials are up to date.");
+  };
+
   return (
-    <div className="space-y-3">
-      <div className="bg-gray-50 rounded-xl p-4 border border-gray-200">
+    <div className="space-y-5">
+      <div className="bg-white rounded-2xl p-6 border border-gray-200">
         <h3 className="text-lg font-semibold text-gray-900 mb-4">
           Change Password
         </h3>
-        <form className="space-y-4">
-          {[
-            { label: "Current Password", placeholder: "Enter current password" },
-            { label: "New Password", placeholder: "Enter new password" },
-            {
-              label: "Confirm New Password",
-              placeholder: "Confirm your new password",
-            },
-          ].map((field, index) => (
-            <div key={index} className="space-y-2">
-              <label className="block text-sm font-semibold text-gray-700">
-                {field.label} <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="password"
-                placeholder={field.placeholder}
-                className="input"
-                required
-              />
-            </div>
-          ))}
+        <form onSubmit={handlePasswordSubmit} className="space-y-4">
+          <div className="space-y-1.5">
+            <label className="block text-sm font-semibold text-gray-700">
+              Current Password <span className="text-red-500">*</span>
+            </label>
+            <input
+              type="password"
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+              placeholder="Enter current password"
+              className="input"
+              required
+            />
+          </div>
+          <div className="space-y-1.5">
+            <label className="block text-sm font-semibold text-gray-700">
+              New Password <span className="text-red-500">*</span>
+            </label>
+            <input
+              type="password"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              placeholder="Enter new password"
+              className="input"
+              required
+            />
+          </div>
+          <div className="space-y-1.5">
+            <label className="block text-sm font-semibold text-gray-700">
+              Confirm New Password <span className="text-red-500">*</span>
+            </label>
+            <input
+              type="password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              placeholder="Confirm your new password"
+              className="input"
+              required
+            />
+          </div>
           <div className="pt-2">
-            <button className="btn-primary px-6 py-3 rounded-lg font-semibold transition-all duration-200 bg-primary text-white hover:bg-primary-dark shadow-sm hover:shadow-md">
+            <button type="submit" className="btn btn-primary">
               Update Password
             </button>
           </div>
         </form>
       </div>
 
-      <div className="bg-gray-50 rounded-xl p-6 border border-gray-300">
-        <h3 className="text-lg font-semibold text-primary mb-2">
-          Security Tips
+      <div className="bg-white rounded-2xl p-6 border border-gray-200">
+        <h3 className="text-base font-semibold text-primary mb-2">
+          Security Best Practices
         </h3>
-        <ul className="text-sm space-y-1">
-          {[
-            "Use a strong, unique password",
-            "Enable two-factor authentication if available",
-            "Update your password regularly",
-            "Never share your login credentials",
-          ].map((tip, index) => (
-            <li key={index}>• {tip}</li>
-          ))}
+        <ul className="text-sm text-gray-600 space-y-1.5">
+          <li>• Use a strong, unique password with letters, numbers, and symbols</li>
+          <li>• Rotate staff credentials whenever an operator leaves</li>
+          <li>• Never share your organization admin login credentials</li>
         </ul>
       </div>
     </div>

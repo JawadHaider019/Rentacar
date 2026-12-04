@@ -1,4 +1,3 @@
-// components/VehicleTable.tsx
 import Image from "next/image";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -7,10 +6,11 @@ import {
   faCalendarCheck,
   faStopCircle,
   faScrewdriverWrench,
+  faHistory,
 } from "@fortawesome/free-solid-svg-icons";
 
 type VehicleTableProps = {
-  vehicles: any[]; // ✅ plural, array of vehicles
+  vehicles: any[];
   openEditModal?: (vehicle: any) => void;
   openViewModal?: (vehicle: any) => void;
   openBookingDetailModal?: (vehicle: any) => void;
@@ -22,6 +22,7 @@ type VehicleTableProps = {
   getStatusColor?: (status: string) => string;
   getStatusText?: (status: string) => string;
   mode?: "edit" | "booking" | "default";
+  onViewBookingHistory?: (vehicleId: string) => void;
 };
 
 export default function VehicleTable({
@@ -33,10 +34,10 @@ export default function VehicleTable({
   openBookingModal,
   openEndBookingModal,
   openMaintenanceModal,
-  openBookedModal,
   getStatusColor,
   getStatusText,
   mode = "default",
+  onViewBookingHistory,
 }: VehicleTableProps) {
   const handleViewClick = (vehicle: any) => {
     switch (vehicle.status) {
@@ -44,7 +45,7 @@ export default function VehicleTable({
         openViewMaintenanceModal?.(vehicle);
         break;
       case "booked":
-          openBookingDetailModal?.(vehicle);
+        openBookingDetailModal?.(vehicle);
         break;
       default:
         openViewModal?.(vehicle);
@@ -52,82 +53,82 @@ export default function VehicleTable({
   };
 
   return (
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+    <div className="card overflow-hidden">
       {/* Desktop Table */}
       <div className="hidden sm:block overflow-x-auto">
         <table className="w-full">
-          <thead className="bg-gray-50">
+          <thead className="bg-slate-50/90 border-b border-slate-200/80">
             <tr>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+              <th className="px-5 py-3.5 text-left text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                 Vehicle
               </th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+              <th className="px-4 py-3.5 text-left text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                 Type
               </th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+              <th className="px-4 py-3.5 text-left text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                 Year
               </th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+              <th className="px-4 py-3.5 text-left text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                 Daily Rate
               </th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+              <th className="px-4 py-3.5 text-left text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                 Status
               </th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                Added Date
+              <th className="px-4 py-3.5 text-left text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                Added
               </th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+              <th className="px-5 py-3.5 text-right text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                 Actions
               </th>
             </tr>
           </thead>
-          <tbody className="bg-white divide-y divide-gray-200">
+          <tbody className="bg-white divide-y divide-slate-100">
             {vehicles.map((vehicle) => (
-              <tr key={vehicle.id} className="hover:bg-gray-50">
-                {/* Vehicle Info */}
-                <td className="px-4 py-4 flex items-center gap-3">
-                  <div className="flex-shrink-0 h-12 w-16 bg-gray-200 rounded-lg overflow-hidden relative">
-                    {vehicle.image ? (
+              <tr
+                key={vehicle.id}
+                className="hover:bg-emerald-50/30 transition-colors"
+              >
+                <td className="px-5 py-3.5">
+                  <div className="flex items-center gap-3.5">
+                    <div className="flex-shrink-0 h-12 w-16 bg-slate-200 rounded-xl overflow-hidden relative ring-1 ring-slate-200">
                       <Image
-                        src={vehicle.image}
+                        src={vehicle.image || "/car.jpg"}
                         alt={`${vehicle.make} ${vehicle.model}`}
                         fill
                         className="object-cover"
                       />
-                    ) : (
-                      <img
-                        src="/car.jpg"
-                        alt="Fallback Car"
-                        className="w-full h-full object-cover"
-                      />
-                    )}
-                  </div>
-                  <div>
-                    <div className="text-sm font-medium text-gray-900">
-                      {vehicle.make} {vehicle.model}
                     </div>
-                    <div className="text-sm text-gray-500">
-                      {vehicle.fuelType} • {vehicle.seats} seats
+                    <div>
+                      <div className="text-sm font-bold text-slate-900">
+                        {vehicle.make} {vehicle.model}
+                      </div>
+                      <div className="text-xs text-slate-500 mt-0.5">
+                        {vehicle.fuelType} • {vehicle.seats} seats •{" "}
+                        <span className="font-medium text-slate-600">
+                          {vehicle.licensePlate}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </td>
 
-                {/* Type */}
-                <td className="px-4 py-4 text-sm">{vehicle.type}</td>
-
-                {/* Year */}
-                <td className="px-4 py-4 text-sm">{vehicle.year}</td>
-
-                {/* Rate */}
-                <td className="px-4 py-4 text-sm font-medium">
-                  Rs {(vehicle.dailyRate ?? 0).toLocaleString()}/day
+                <td className="px-4 py-3.5 text-sm font-medium text-slate-700">
+                  {vehicle.type}
                 </td>
 
-                {/* Status */}
-                <td className="px-4 py-4">
+                <td className="px-4 py-3.5 text-sm text-slate-600 tabular-nums">
+                  {vehicle.year}
+                </td>
+
+                <td className="px-4 py-3.5 text-sm font-bold text-[#022c22] tabular-nums">
+                  Rs {(vehicle.dailyRate ?? 0).toLocaleString()}
+                  <span className="text-xs font-normal text-slate-400">/day</span>
+                </td>
+
+                <td className="px-4 py-3.5">
                   {getStatusColor && getStatusText && (
                     <span
-                      className={`px-2 inline-flex text-xs font-semibold rounded-full ${getStatusColor(
+                      className={`px-2.5 py-1 inline-flex text-xs font-semibold rounded-full ${getStatusColor(
                         vehicle.status
                       )}`}
                     >
@@ -136,60 +137,73 @@ export default function VehicleTable({
                   )}
                 </td>
 
-                {/* Added Date */}
-                <td className="px-4 py-4 text-sm text-gray-500">
+                <td className="px-4 py-3.5 text-xs text-slate-500 tabular-nums">
                   {vehicle.addedDate}
                 </td>
 
-                {/* Actions */}
-                <td className="px-4 py-4 flex gap-3">
-                  {mode === "edit" &&
-                    vehicle.status !== "ended" &&
-                    vehicle.status !== "booked" &&
-                    vehicle.status !== "maintenance" && (
+                <td className="px-5 py-3.5">
+                  <div className="flex items-center justify-end gap-2">
+                    {mode === "edit" &&
+                      vehicle.status !== "ended" &&
+                      vehicle.status !== "booked" &&
+                      vehicle.status !== "maintenance" && (
+                        <button
+                          onClick={() => openEditModal?.(vehicle)}
+                          className="px-3 py-1.5 rounded-lg bg-emerald-50 text-[#022c22] hover:bg-emerald-100 font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                        >
+                          <FontAwesomeIcon icon={faEdit} className="w-3 h-3" />
+                          Edit
+                        </button>
+                      )}
+
+                    {mode === "edit" && vehicle.status === "maintenance" && (
                       <button
-                        onClick={() => openEditModal?.(vehicle)}
-                        className="text-primary flex items-center gap-1"
+                        onClick={() => openMaintenanceModal?.(vehicle)}
+                        className="px-3 py-1.5 rounded-lg bg-amber-50 text-amber-800 hover:bg-amber-100 font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                       >
-                        <FontAwesomeIcon icon={faEdit} className="w-4 h-4" />
-                        Edit
+                        <FontAwesomeIcon icon={faScrewdriverWrench} className="w-3 h-3" />
+                        Maintenance
                       </button>
                     )}
 
-                  {mode === "edit" && vehicle.status === "maintenance" && (
+                    {mode === "booking" && vehicle.status === "available" && (
+                      <button
+                        onClick={() => openBookingModal?.(vehicle)}
+                        className="px-3 py-1.5 rounded-lg bg-emerald-50 text-[#022c22] hover:bg-emerald-100 font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                      >
+                        <FontAwesomeIcon icon={faCalendarCheck} className="w-3 h-3" />
+                        Book
+                      </button>
+                    )}
+
+                    {mode === "booking" && vehicle.status === "booked" && (
+                      <button
+                        onClick={() => openEndBookingModal?.(vehicle)}
+                        className="px-3 py-1.5 rounded-lg bg-red-50 text-red-700 hover:bg-red-100 font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                      >
+                        <FontAwesomeIcon icon={faStopCircle} className="w-3 h-3" />
+                        End Trip
+                      </button>
+                    )}
+
                     <button
-                      onClick={() => openMaintenanceModal?.(vehicle)}
-                      className="text-primary flex items-center gap-1"
+                      onClick={() => handleViewClick(vehicle)}
+                      className="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                     >
-                      <FontAwesomeIcon
-                        icon={faScrewdriverWrench}
-                        className="w-4 h-4"
-                      />
-                      Maintenance
+                      <FontAwesomeIcon icon={faEye} className="w-3 h-3" />
+                      View
                     </button>
-                  )}
 
-                  {mode === "booking" && vehicle.status === "available" && (
-                    <button
-                      onClick={() => openBookingModal?.(vehicle)}
-                      className="text-primary flex items-center gap-1"
-                    >
-                      <FontAwesomeIcon
-                        icon={faCalendarCheck}
-                        className="w-4 h-4"
-                      />
-                      Book
-                    </button>
-                  )}
-
-
-                  <button
-                    onClick={() => handleViewClick(vehicle)}
-                    className="text-gray-500 flex items-center gap-1"
-                  >
-                    <FontAwesomeIcon icon={faEye} className="w-4 h-4" />
-                    View
-                  </button>
+                    {mode === "default" && onViewBookingHistory && (
+                      <button
+                        onClick={() => onViewBookingHistory(vehicle.id)}
+                        className="px-3 py-1.5 rounded-lg bg-emerald-900 text-white hover:bg-emerald-800 font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                      >
+                        <FontAwesomeIcon icon={faHistory} className="w-3 h-3" />
+                        History
+                      </button>
+                    )}
+                  </div>
                 </td>
               </tr>
             ))}
@@ -198,16 +212,22 @@ export default function VehicleTable({
       </div>
 
       {/* Mobile List */}
-      <div className="sm:hidden divide-y divide-gray-200">
+      <div className="sm:hidden divide-y divide-slate-100">
         {vehicles.map((vehicle) => (
-          <div key={vehicle.id} className="p-4 hover:bg-gray-50">
-            <div className="flex justify-between items-center">
-              <span className="font-medium">
-                {vehicle.make} {vehicle.model}
-              </span>
+          <div key={vehicle.id} className="p-4 hover:bg-slate-50/70">
+            <div className="flex justify-between items-start gap-2">
+              <div>
+                <span className="font-bold text-slate-900">
+                  {vehicle.make} {vehicle.model}
+                </span>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  {vehicle.year} • {vehicle.type} • Rs{" "}
+                  {(vehicle.dailyRate ?? 0).toLocaleString()}/day
+                </p>
+              </div>
               {getStatusColor && getStatusText && (
                 <span
-                  className={`px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(
+                  className={`px-2.5 py-1 text-[11px] font-semibold rounded-full ${getStatusColor(
                     vehicle.status
                   )}`}
                 >
@@ -215,20 +235,17 @@ export default function VehicleTable({
                 </span>
               )}
             </div>
-            <p className="text-sm text-gray-500">
-              {vehicle.year} • {vehicle.type}
-            </p>
 
-            {/* Mobile Actions */}
-            <div className="mt-3 flex gap-3 flex-wrap">
+            <div className="mt-3 flex gap-2 flex-wrap">
               {mode === "edit" &&
                 vehicle.status !== "ended" &&
                 vehicle.status !== "booked" &&
                 vehicle.status !== "maintenance" && (
                   <button
                     onClick={() => openEditModal?.(vehicle)}
-                    className="text-primary text-sm"
+                    className="px-3 py-1.5 rounded-lg bg-emerald-50 text-[#022c22] text-xs font-semibold flex items-center gap-1.5"
                   >
+                    <FontAwesomeIcon icon={faEdit} className="w-3 h-3" />
                     Edit
                   </button>
                 )}
@@ -236,8 +253,9 @@ export default function VehicleTable({
               {mode === "edit" && vehicle.status === "maintenance" && (
                 <button
                   onClick={() => openMaintenanceModal?.(vehicle)}
-                  className="text-blue-500 text-sm"
+                  className="px-3 py-1.5 rounded-lg bg-amber-50 text-amber-800 text-xs font-semibold flex items-center gap-1.5"
                 >
+                  <FontAwesomeIcon icon={faScrewdriverWrench} className="w-3 h-3" />
                   Maintenance
                 </button>
               )}
@@ -245,8 +263,9 @@ export default function VehicleTable({
               {mode === "booking" && vehicle.status === "available" && (
                 <button
                   onClick={() => openBookingModal?.(vehicle)}
-                  className="text-green-600 text-sm"
+                  className="px-3 py-1.5 rounded-lg bg-emerald-50 text-[#022c22] text-xs font-semibold flex items-center gap-1.5"
                 >
+                  <FontAwesomeIcon icon={faCalendarCheck} className="w-3 h-3" />
                   Book
                 </button>
               )}
@@ -254,19 +273,30 @@ export default function VehicleTable({
               {mode === "booking" && vehicle.status === "booked" && (
                 <button
                   onClick={() => openEndBookingModal?.(vehicle)}
-                  className="text-red-500 text-sm"
+                  className="px-3 py-1.5 rounded-lg bg-red-50 text-red-700 text-xs font-semibold flex items-center gap-1.5"
                 >
-                  End Booking
+                  <FontAwesomeIcon icon={faStopCircle} className="w-3 h-3" />
+                  End Trip
                 </button>
               )}
 
               <button
                 onClick={() => handleViewClick(vehicle)}
-                className="flex-1 flex items-center justify-center gap-1 btn btn-secondary"
+                className="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold flex items-center gap-1.5"
               >
                 <FontAwesomeIcon icon={faEye} className="w-3 h-3" />
-                <span>View</span>
+                View
               </button>
+
+              {mode === "default" && onViewBookingHistory && (
+                <button
+                  onClick={() => onViewBookingHistory(vehicle.id)}
+                  className="px-3 py-1.5 rounded-lg bg-emerald-900 text-white text-xs font-semibold flex items-center gap-1.5"
+                >
+                  <FontAwesomeIcon icon={faHistory} className="w-3 h-3" />
+                  History
+                </button>
+              )}
             </div>
           </div>
         ))}

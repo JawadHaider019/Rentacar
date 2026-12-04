@@ -2,22 +2,29 @@
 
 import React from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faFilter, faGrip, faSearch, faTable, faTimes } from "@fortawesome/free-solid-svg-icons";
+import {
+  faFilter,
+  faGrip,
+  faSearch,
+  faTable,
+  faTimes,
+} from "@fortawesome/free-solid-svg-icons";
 
 // --- Options with strict typing ---
 const INVENTORY_STATUSES = ["all", "available", "booked", "maintenance"] as const;
-type InventoryStatus = typeof INVENTORY_STATUSES[number];
+type InventoryStatus = (typeof INVENTORY_STATUSES)[number];
 
 const BOOKING_STATUSES = ["available", "booked"] as const;
-type BookingStatus = typeof BOOKING_STATUSES[number];
+type BookingStatus = (typeof BOOKING_STATUSES)[number];
 
 const VEHICLE_TYPES = ["all", "Sedan", "SUV", "Hatchback"] as const;
-type VehicleType = typeof VEHICLE_TYPES[number];
+type VehicleType = (typeof VEHICLE_TYPES)[number];
 
 const SORT_ORDERS = ["asc", "desc"] as const;
-type SortOrder = typeof SORT_ORDERS[number];
+type SortOrder = (typeof SORT_ORDERS)[number];
 
-type ViewMode = "grid" | "table";
+const DISPLAY_MODES = ["grid", "table"] as const;
+type DisplayMode = (typeof DISPLAY_MODES)[number];
 
 // --- Filter config ---
 export interface FilterConfig {
@@ -25,8 +32,8 @@ export interface FilterConfig {
   typeFilter: VehicleType;
   statusFilter?: InventoryStatus;
   bookingStatusFilter?: BookingStatus;
-  sortOrder?: SortOrder;
-  viewMode: ViewMode;
+  sortOrder: SortOrder;
+  viewMode: DisplayMode;
 }
 
 export interface FilterProps {
@@ -66,7 +73,7 @@ const VehicleFilters: React.FC<FilterProps> = ({
 
   return (
     <div
-      className={`bg-white rounded-lg shadow-sm border border-gray-200 p-4 sm:p-6 mb-6 ${
+      className={`card p-4 sm:p-6 mb-6 ${
         showFilters ? "block" : "hidden sm:block"
       }`}
     >
@@ -108,10 +115,8 @@ const VehicleFilters: React.FC<FilterProps> = ({
               type="text"
               placeholder="Search vehicles..."
               value={filters.searchTerm}
-              onChange={(e) =>
-                handleFilterChange("searchTerm", e.target.value)
-              }
-              className="input text-center"
+              onChange={(e) => handleFilterChange("searchTerm", e.target.value)}
+              className="input !pl-9"
               aria-label="Search vehicles"
             />
           </div>
@@ -184,69 +189,64 @@ const VehicleFilters: React.FC<FilterProps> = ({
           </select>
         </div>
 
-     
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Sort by Date
-            </label>
-            <select
-              value={filters.sortOrder || "desc"}
-              onChange={(e) =>
-                handleFilterChange("sortOrder", e.target.value as SortOrder)
-              }
-              className="input"
-            >
-              <option value="desc">Newest First</option>
-              <option value="asc">Oldest First</option>
-            </select>
-          </div>
-      
+        {/* Sort Order */}
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Sort by Date
+          </label>
+          <select
+            value={filters.sortOrder}
+            onChange={(e) =>
+              handleFilterChange("sortOrder", e.target.value as SortOrder)
+            }
+            className="input"
+          >
+            {SORT_ORDERS.map((order) => (
+              <option key={order} value={order}>
+                {order === "desc" ? "Newest First" : "Oldest First"}
+              </option>
+            ))}
+          </select>
+        </div>
 
         {/* View Toggle */}
         <div
-          className={`${
+          className={
             mode === "inventory"
               ? "sm:col-span-2 lg:col-span-1"
               : "sm:col-span-2 lg:col-span-1"
-          }`}
+          }
         >
           <label className="block text-sm font-medium text-gray-700 mb-1">
-            View
+            Display
           </label>
           <div className="flex border border-gray-300 rounded-lg overflow-hidden">
-            <button
-              onClick={() => handleFilterChange("viewMode", "grid")}
-              className={`flex-1 py-4 px-2 sm:px-3 flex items-center justify-center gap-1 sm:gap-2 text-sm ${
-                filters.viewMode === "grid"
-                  ? "bg-gradient text-white"
-                  : "bg-white text-gray-700 hover:bg-gray-50"
-              }`}
-            >
-              <FontAwesomeIcon icon={faGrip} className="w-3 h-3 sm:w-4 sm:h-4" />
-              <span className="hidden xs:inline">Grid</span>
-            </button>
-            <button
-              onClick={() => handleFilterChange("viewMode", "table")}
-              className={`flex-1 py-2 px-2 sm:px-3 flex items-center justify-center gap-1 sm:gap-2 text-sm ${
-                filters.viewMode === "table"
-                  ? "bg-gradient text-white"
-                  : "bg-white text-gray-700 hover:bg-gray-50"
-              }`}
-            >
-              <FontAwesomeIcon
-                icon={faTable}
-                className="w-3 h-3 sm:w-4 sm:h-4"
-              />
-              <span className="hidden xs:inline">Table</span>
-            </button>
+            {DISPLAY_MODES.map((displayMode) => (
+              <button
+                key={displayMode}
+                onClick={() => handleFilterChange("viewMode", displayMode)}
+                className={`flex-1 py-2 px-2 sm:px-3 flex items-center justify-center gap-1 sm:gap-2 text-sm ${
+                  filters.viewMode === displayMode
+                    ? "bg-gradient text-white"
+                    : "bg-white text-gray-700 hover:bg-gray-50"
+                }`}
+              >
+                <FontAwesomeIcon
+                  icon={displayMode === "grid" ? faGrip : faTable}
+                  className="w-3 h-3 sm:w-4 sm:h-4"
+                />
+                <span className="hidden xs:inline">
+                  {displayMode.charAt(0).toUpperCase() + displayMode.slice(1)}
+                </span>
+              </button>
+            ))}
           </div>
         </div>
       </div>
 
       {/* Results Count */}
       <div className="mt-4 text-sm text-gray-600">
-          <>Showing {resultsCount} of {totalCount} vehicles</>
-      
+        Showing {resultsCount} of {totalCount} vehicles
       </div>
     </div>
   );

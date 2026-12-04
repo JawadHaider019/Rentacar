@@ -8,27 +8,19 @@ import { faPlus, faTimes } from "@fortawesome/free-solid-svg-icons";
 import VehicleCard from "@/components/Vehicle/VehicleCard";
 import VehicleTable from "@/components/Vehicle/VehicleTable";
 import VehicleForm from "@/components/Vehicle/AddVehicleForm";
-import { vehiclesData as importedVehiclesData } from "@/lib/vehicleData";
 import VehicleDetails from "@/components/Vehicle/VehicleDetails";
 import { Vehicle } from "@/lib/vehicleConfig";
 import VehicleFilters, { FilterConfig } from "@/components/Filter/VehicleFilters";
 import MobileSearchBar from "@/components/Filter/MobileSearchBar";
 import VehicleBookingDetails from "@/components/Vehicle/VehicleBookingDetails";
-import { BookingData, Booking } from "@/lib/BookingData";
+import { BookingData } from "@/lib/BookingData";
 import AddMaintenance from "@/components/Vehicle/AddMaintenanceModel";
 import MaintenanceViewModal from "@/components/Vehicle/ViewMaintenanceModal";
 import { MaintenanceRecord } from "@/lib/MaintenanceData";
-
-
-const mapVehicleData = (vehicles: any[]): Vehicle[] =>
-  vehicles.map(vehicle => ({
-    ...vehicle,
-    insuranceExpiry: vehicle.insuranceExpiry || "",
-    maintenanceRecords: vehicle.maintenanceRecords || [],
-  })) as Vehicle[];
+import { useRental } from "@/components/Providers/RentalContext";
 
 const Inventory = () => {
-  const [vehicles, setVehicles] = useState<Vehicle[]>(() => mapVehicleData(importedVehiclesData));
+  const { vehicles, bookings, updateVehicle, showToast } = useRental();
   const [showFilters, setShowFilters] = useState(false);
   const [filters, setFilters] = useState<FilterConfig>({
     searchTerm: "",
@@ -46,8 +38,7 @@ const Inventory = () => {
   const [selectedBooking, setSelectedBooking] = useState<BookingData | null>(null);
   const [editFormData, setEditFormData] = useState<Vehicle | null>(null);
   const [currentStep, setCurrentStep] = useState(1);
-  const [makeSearch, setMakeSearch] = useState("");
-  const [modelSearch, setModelSearch] = useState("");
+
 
   // Maintenance modals
   const [isMaintenanceOpen, setIsMaintenanceOpen] = useState(false);
@@ -67,10 +58,8 @@ const Inventory = () => {
 
   const handleSaveMaintenance = (updatedRecords: Vehicle["maintenanceRecords"]) => {
     if (!selectedVehicle) return;
-    setVehicles(prev =>
-      prev.map(v => v.id === selectedVehicle.id ? { ...v, maintenanceRecords: updatedRecords } : v)
-    );
-    // Close modal and reset state
+    updateVehicle({ ...selectedVehicle, maintenanceRecords: updatedRecords });
+    showToast("Maintenance record saved", "success");
     setIsMaintenanceOpen(false);
     setSelectedVehicle(null);
   };
@@ -79,19 +68,14 @@ const Inventory = () => {
   const handleCompleteMaintenance = (updatedRecord: MaintenanceRecord) => {
     if (!selectedVehicle) return;
 
-    setVehicles(prev =>
-      prev.map(v =>
-        v.id === selectedVehicle.id
-          ? {
-            ...v,
-            maintenanceRecords: v.maintenanceRecords.map(
-              (record: MaintenanceRecord) =>
-                record.id === updatedRecord.id ? updatedRecord : record
-            ),
-          }
-          : v
-      )
-    );
+    updateVehicle({
+      ...selectedVehicle,
+      maintenanceRecords: (selectedVehicle.maintenanceRecords || []).map(
+        (record: MaintenanceRecord) =>
+          record.id === updatedRecord.id ? updatedRecord : record
+      ),
+    });
+    showToast("Maintenance marked completed", "success");
     setIsViewMaintenanceOpen(false);
     setSelectedVehicle(null);
   };
@@ -130,8 +114,6 @@ const Inventory = () => {
     setSelectedVehicle(vehicle);
     setEditFormData({ ...vehicle });
     setCurrentStep(1);
-    setMakeSearch(vehicle.make);
-    setModelSearch(vehicle.model);
     setShowEditModal(true);
   };
 
@@ -142,8 +124,8 @@ const Inventory = () => {
 
   const openBookingDetailModal = (vehicle: Vehicle) => {
     setSelectedVehicle(vehicle);
-    const vehicleBooking = Booking.find(b => b.vehicleId === vehicle.id);
-    setSelectedBooking(vehicleBooking || Booking[0] || null);
+    const vehicleBooking = bookings.find(b => b.vehicleId === vehicle.id);
+    setSelectedBooking(vehicleBooking || bookings[0] || null);
     setShowDetailModal(true);
   };
 
@@ -155,8 +137,6 @@ const Inventory = () => {
     setSelectedBooking(null);
     setEditFormData(null);
     setCurrentStep(1);
-    setMakeSearch("");
-    setModelSearch("");
   };
 
   const closeDetailModal = () => {
@@ -171,7 +151,7 @@ const Inventory = () => {
 
   const saveChanges = () => {
     if (editFormData && selectedVehicle) {
-      setVehicles(prev => prev.map(v => v.id === selectedVehicle.id ? editFormData : v));
+      updateVehicle(editFormData);
       closeModals();
     }
   };
@@ -207,18 +187,54 @@ const Inventory = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4 sm:p-6">
+    <div className="min-h-screen bg-[#f4f6f8] p-4 sm:p-6 lg:p-8">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Vehicle Inventory</h1>
-            <p className="text-gray-600 mt-1 sm:mt-2 text-sm sm:text-base">Manage your rental fleet</p>
+            <p className="eyebrow text-emerald-800">Fleet Management</p>
+            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight mt-0.5">
+              Vehicle Inventory
+            </h1>
+            <p className="text-slate-500 mt-1 text-sm">
+              Inspect specifications, pricing tiers, and workshop status across your fleet
+            </p>
           </div>
           <Link href="/addinventory" className="btn btn-primary">
-            <FontAwesomeIcon icon={faPlus} className="w-3 h-3 sm:w-4 sm:h-4" />
-            <span className="text-sm sm:text-base">Add New Vehicle</span>
+            <FontAwesomeIcon icon={faPlus} className="w-3.5 h-3.5" />
+            <span>Add New Vehicle</span>
           </Link>
+        </div>
+
+        {/* Fleet Status Quick-Filter Strip */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+          {[
+            { key: "all", label: "All Vehicles", count: vehicles.length, pill: "bg-gray-100 text-gray-800" },
+            { key: "available", label: "Available", count: vehicles.filter(v => v.status === "available").length, pill: "bg-emerald-100 text-emerald-800" },
+            { key: "booked", label: "Booked", count: vehicles.filter(v => v.status === "booked").length, pill: "bg-blue-100 text-blue-800" },
+            { key: "maintenance", label: "Maintenance", count: vehicles.filter(v => v.status === "maintenance").length, pill: "bg-amber-100 text-amber-800" },
+          ].map((item) => {
+            const active = filters.statusFilter === item.key;
+            return (
+              <button
+                key={item.key}
+                onClick={() => setFilters(prev => ({ ...prev, statusFilter: item.key as FilterConfig["statusFilter"] }))}
+                className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex items-center justify-between ${
+                  active
+                    ? "bg-white border-[#003d33] ring-2 ring-[#003d33]/15 shadow-sm"
+                    : "bg-white border-gray-200 hover:border-gray-300"
+                }`}
+              >
+                <div>
+                  <p className="text-xs font-medium text-gray-500">{item.label}</p>
+                  <p className="text-xl font-bold text-gray-900 mt-0.5">{item.count}</p>
+                </div>
+                <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${item.pill}`}>
+                  {active ? "Active" : "Filter"}
+                </span>
+              </button>
+            );
+          })}
         </div>
 
         {/* Mobile Search */}
